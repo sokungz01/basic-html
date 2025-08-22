@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head> </head>
+  <body>
+    <button onclick="sayHello()">Say Hello</button>
+    <h2>Users</h2>
+    <ul id="users-list"></ul>
+    <h3>Add User</h3>
+    <form id="user-form">
+      <input type="text" id="name" placeholder="Name" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <button type="submit">Add User</button>
+    </form>
+  </body>
+
+  <script>
+    async function fetchUsers() {
+      const res = await fetch("http://localhost:3000/api/users");
+      const users = await res.json();
+      const list = document.getElementById("users-list");
+      list.innerHTML = "";
+      users.forEach((user) => {
+        const li = document.createElement("li");
+        li.textContent = `${user.id}: ${user.name} (${user.email})`;
+        list.appendChild(li);
+      });
+    }
+
+    document
+      .getElementById("user-form")
+      .addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const res = await fetch("http://localhost:3000/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email }),
+        });
+        if (res.ok) {
+          document.getElementById("user-form").reset();
+          fetchUsers();
+        } else {
+          const error = await res.json();
+          alert(error.error || "Failed to add user");
+        }
+      });
+
+    // Initial load
+    fetchUsers();
+  </script>
+</html>

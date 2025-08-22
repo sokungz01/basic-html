@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+  <head> </head>
+  <body>
+    <button onclick="sayHello()">Say Hello</button>
+  </body>
+
+  <script>
+    async function sayHello() {
+      const res = await fetch("http://localhost:3000/api/hello");
+    }
+  </script>
+</html>
